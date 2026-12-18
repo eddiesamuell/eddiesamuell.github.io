@@ -216,6 +216,52 @@ body { margin: 0; }
       <p>Our report recommends a controller with programmable limits, a flywheel in PETG or nylon instead of PLA, and proper guarding in line with CCOHS safeguarding guidance. The main lesson was to validate a controller carefully before putting it into a safety-sensitive system. The report also considers the design through the Seventh Generation Principle, covering waste, repairability and battery end of life.</p>
     </article>
 
+    <article class="project" id="love-note-printer">
+      <h3>Love note printer</h3>
+      <p class="meta">Personal project, December 2026</p>
+      <p>I built a small Wi-Fi thermal printer as a gift for my girlfriend. It sits on her desk, listens to a private Telegram bot and prints the notes I send from my phone on 58 mm receipt paper, with the date and time. It can also print photos that are prepared on the phone with a web tool I built. I wanted something a non-technical person could plug in, connect to her own Wi-Fi and never have to touch the code.</p>
+      <p><strong>My role:</strong> Solo build, covering the hardware, firmware, enclosure and companion web tool.</p>
+
+      <h4>How it works</h4>
+      <ul>
+        <li>The ESP32 polls the Telegram bot over Wi-Fi and checks each sender against an allowlist of approved chat IDs, so nobody else can print to it.</li>
+        <li>The firmware converts smart quotes, emoji and other characters the printer can't render into plain ASCII and adds a date and time stamp.</li>
+        <li>Jobs go to the printer over a TTL serial line at 115200 baud using ESC/POS commands.</li>
+        <li>If the printer can't find a known network, it opens its own hotspot and prints setup instructions. She picks her network from a setup page on her phone and the printer saves it, using the WiFiManager library.</li>
+      </ul>
+
+      <h4>Hardware</h4>
+      <dl class="specs">
+        <dt>Controller</dt><dd>ESP32 development board, programmed in C++ with Arduino</dd>
+        <dt>Printer</dt><dd>QR-204 / EM5820H 58 mm embedded thermal printer with a TTL serial interface</dd>
+        <dt>Power</dt><dd>9 V 2 A wall supply feeding the printer, with an MP1584-type buck converter stepping down to 5 V for the ESP32</dd>
+        <dt>Decoupling</dt><dd>1000 &micro;F electrolytic capacitor across the printer supply to handle current spikes when the print head fires</dd>
+        <dt>Wiring</dt><dd>ESP32 GPIO17 (UART2 TX) to the printer's data input, with a common ground between the boards</dd>
+        <dt>Enclosure</dt><dd>Repurposed store-bought plastic container housing the printer mechanism and electronics</dd>
+      </dl>
+
+      <h4>Photo printing</h4>
+      <p>An ESP32 doesn't have the memory or processing headroom to resize and dither photos well, so I moved that work to the phone. My companion web tool, Photo to Thermal, lets you adjust brightness, contrast and the dithering style, previews exactly how the image will look on thermal paper, and saves it in a compact hex-encoded file format I defined (LNP1). The file is sent through Telegram like any other, and the ESP32 only has to decode it and stream the rows to the printer, which keeps the firmware simple and the prints consistent.</p>
+
+      <h4>Troubleshooting</h4>
+      <ul>
+        <li><strong>Mislabelled serial pins.</strong> The printer wouldn't print at first. After checking the baud rate and wiring, I found the RX and TX labels on its header were swapped: the pin marked TX was actually the input. Moving the data line and confirming 115200 baud got the first print working.</li>
+        <li><strong>Unrecognized startup bytes.</strong> Picture prints began with stray output because the printer didn't understand a command sent at startup. Sending an ESC @ reset before every job puts it in a known state.</li>
+        <li><strong>Serial buffer overflow.</strong> Picture data arrives much faster than the print head can burn it, so the buffer overflowed partway through an image. A short delay between rows paces the data to the mechanism.</li>
+        <li><strong>Noise during dark prints.</strong> Dense images draw the most current, and that's when corrupted bytes appeared. A direct ground between the boards and bulk capacitance at the printer improved it.</li>
+        <li><strong>Undersized power supply.</strong> The remaining garbage output traced back to a 500 mA test adapter, while thermal print heads draw peaks of around 2 A. When the supply sagged, the logic misbehaved, so the printer now runs from a 2 A supply.</li>
+      </ul>
+      <p>Each of these looked like a software bug at first. Working through them taught me to check the physical layer, meaning labels, grounding and supply current, before rewriting code, and to change one variable at a time.</p>
+
+      <h4>What I learned</h4>
+      <ul>
+        <li><strong>Systems thinking.</strong> Splitting the work between a phone tool and a microcontroller, and deciding which side handles what, mattered as much as any single piece of code.</li>
+        <li><strong>Power integrity.</strong> Peak current, not average current, decides whether a load like a thermal print head runs reliably, and decoupling and grounding are part of the design rather than add-ons.</li>
+        <li><strong>Designing for the end user.</strong> Hotspot Wi-Fi setup, printed instructions and the sender allowlist exist because the person using it isn't an engineer.</li>
+      </ul>
+      <p>Next, I'd like to add scheduled messages and replace the perfboard wiring with a custom PCB.</p>
+    </article>
+
     <article class="project" id="other-projects">
       <h3>Other hands-on work</h3>
       <ul>
