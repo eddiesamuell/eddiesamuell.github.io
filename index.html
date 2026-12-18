@@ -219,7 +219,7 @@ body { margin: 0; }
     <article class="project" id="note-printer">
       <h3>Note printer</h3>
       <p class="meta">Personal project, December 2026</p>
-      <p>I built a small Wi-Fi thermal printer as a gift for my girlfriend. It sits on her desk, listens to a private Telegram bot and prints the notes I send from my phone on 58 mm receipt paper, with the date and time. It can also print photos that are prepared on the phone with a web tool I built. I wanted something a non-technical person could plug in, connect to her own Wi-Fi and never have to touch the code.</p>
+      <p>I built a small Wi-Fi thermal printer as a gift for someone non-technical. It sits on their desk, listens to a private Telegram bot and prints the notes I send from my phone on 58 mm receipt paper, with the date and time. It can also print photos that are prepared on the phone with a web tool I built. I wanted something they could plug in, connect to their own Wi-Fi and never have to touch the code.</p>
       <p><strong>My role:</strong> Solo build, covering the hardware, firmware, enclosure and companion web tool.</p>
 
       <h4>How it works</h4>
@@ -227,7 +227,7 @@ body { margin: 0; }
         <li>The ESP32 polls the Telegram bot over Wi-Fi and checks each sender against an allowlist of approved chat IDs, so nobody else can print to it.</li>
         <li>The firmware converts smart quotes, emoji and other characters the printer can't render into plain ASCII and adds a date and time stamp.</li>
         <li>Jobs go to the printer over a TTL serial line at 115200 baud using ESC/POS commands.</li>
-        <li>If the printer can't find a known network, it opens its own hotspot and prints setup instructions. She picks her network from a setup page on her phone and the printer saves it, using the WiFiManager library.</li>
+        <li>If the printer can't find a known network, it opens its own hotspot and prints setup instructions. The user picks their network from a setup page on their phone and the printer saves it, using the WiFiManager library.</li>
       </ul>
 
       <h4>Hardware</h4>
