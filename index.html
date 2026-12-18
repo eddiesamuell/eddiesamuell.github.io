@@ -249,7 +249,7 @@ body { margin: 0; }
         <li><strong>Unrecognized startup bytes.</strong> Picture prints began with stray output because the printer didn't understand a command sent at startup. Sending an ESC @ reset before every job puts it in a known state.</li>
         <li><strong>Serial buffer overflow.</strong> Picture data arrives much faster than the print head can burn it, so the buffer overflowed partway through an image. A short delay between rows paces the data to the mechanism.</li>
         <li><strong>Noise during dark prints.</strong> Dense images draw the most current, and that's when corrupted bytes appeared. A direct ground between the boards and bulk capacitance at the printer improved it.</li>
-        <li><strong>Undersized power supply.</strong> The remaining garbage output traced back to a 500 mA test adapter, while thermal print heads draw peaks of around 2 A. When the supply sagged, the logic misbehaved, so the printer now runs from a 2 A supply.</li>
+        <li><strong>Undersized power supply.</strong> The remaining garbage output traced back to a 500 mA test adapter, while thermal print heads draw peaks of around 2 A. When the supply sagged, the logic misbehaved. Switching to a 2 A supply fixed it, and the printer has run cleanly since.</li>
       </ul>
       <p>Each of these looked like a software bug at first. Working through them taught me to check the physical layer, meaning labels, grounding and supply current, before rewriting code, and to change one variable at a time.</p>
 
